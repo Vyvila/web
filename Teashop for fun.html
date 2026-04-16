@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teahaus - Online Tea Shop</title>
+<style>
+  :root {
+    --green-dark: #2d5a27;
+    --green-mid: #4a8c3f;
+    --green-light: #6dbf5a;
+    --cream: #f5f0e8;
+    --gold: #c9a84c;
+    --text-dark: #1a2e18;
+    --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text-dark); overflow-x: hidden; }
+
+  /* ANNOUNCEMENT */
+  .announcement { background: var(--green-dark); color: var(--cream); text-align: center; padding: 8px 16px; font-size: 13px; }
+  .announcement span { color: var(--gold); font-weight: 700; }
+
+  /* NAVBAR */
+  nav { background: var(--white); padding: 18px 60px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 10px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--green-dark); text-decoration: none; }
+  .logo-icon { width: 34px; height: 34px; background: linear-gradient(135deg, var(--green-mid), var(--green-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .nav-links { display: flex; gap: 34px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--text-dark); font-size: 14px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--green-mid); }
+  .nav-icons { display: flex; gap: 20px; }
+  .nav-icons svg { cursor: pointer; color: var(--text-dark); transition: color 0.2s; }
+  .nav-icons svg:hover { color: var(--green-mid); }
+
+  /* HERO */
+  .hero { margin: 28px 40px; border-radius: 20px; background: linear-gradient(135deg, #2d6b22 0%, #4aaa35 60%, #70cc55 100%); padding: 60px; display: flex; align-items: center; justify-content: space-between; overflow: hidden; position: relative; min-height: 320px; }
+  .hero::before { content: ''; position: absolute; right: -60px; top: -80px; width: 340px; height: 340px; background: rgba(255,255,255,0.06); border-radius: 50%; }
+  .hero::after { content: ''; position: absolute; right: 80px; bottom: -100px; width: 220px; height: 220px; background: rgba(255,255,255,0.05); border-radius: 50%; }
+  .hero-content { flex: 1; z-index: 2; }
+  .hero-badge { display: inline-block; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(255,255,255,0.8); margin-bottom: 14px; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 700; color: white; line-height: 1.15; margin-bottom: 18px; }
+  .hero p { color: rgba(255,255,255,0.85); font-size: 15px; line-height: 1.7; max-width: 400px; margin-bottom: 30px; }
+  .btn-hero { background: white; color: var(--green-dark); padding: 14px 32px; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; border-radius: 4px; text-decoration: none; display: inline-block; transition: all 0.25s; }
+  .btn-hero:hover { background: var(--cream); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+  .hero-image-area { flex-shrink: 0; width: 220px; height: 220px; background: rgba(245,240,232,0.18); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; display: flex; align-items: center; justify-content: center; font-size: 90px; z-index: 2; }
+  .hero-dots { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
+  .hdot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+  .hdot.active { background: white; }
+
+  /* SECTION TITLE */
+  .section-title { text-align: center; padding: 48px 0 24px; }
+  .section-title p { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--green-mid); margin-bottom: 8px; }
+  .section-title h2 { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--text-dark); }
+
+  /* PRODUCTS GRID */
+  .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 0 40px 60px; }
+
+  /* Hide all inputs */
+  input[type="radio"], input[type="checkbox"] { display: none; }
+
+  /* CARD */
+  .card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(45,90,39,0.08); transition: transform 0.3s, box-shadow 0.3s; }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(45,90,39,0.16); }
+
+  /* SLIDESHOW - CSS radio hack */
+  .card-image-wrapper { position: relative; height: 220px; overflow: hidden; }
+  .slides-track { display: flex; height: 100%; transition: transform 0.5s ease; width: 300%; }
+  .slide { width: calc(100% / 3); height: 220px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 80px; }
+
+  /* Card 1 slides */
+  #c1s1:checked ~ .card1 .slides-track { transform: translateX(0%); }
+  #c1s2:checked ~ .card1 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c1s3:checked ~ .card1 .slides-track { transform: translateX(calc(-200% / 3)); }
+  /* Card 2 slides */
+  #c2s1:checked ~ .card2 .slides-track { transform: translateX(0%); }
+  #c2s2:checked ~ .card2 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c2s3:checked ~ .card2 .slides-track { transform: translateX(calc(-200% / 3)); }
+  /* Card 3 slides */
+  #c3s1:checked ~ .card3 .slides-track { transform: translateX(0%); }
+  #c3s2:checked ~ .card3 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c3s3:checked ~ .card3 .slides-track { transform: translateX(calc(-200% / 3)); }
+  /* Card 4 slides */
+  #c4s1:checked ~ .card4 .slides-track { transform: translateX(0%); }
+  #c4s2:checked ~ .card4 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c4s3:checked ~ .card4 .slides-track { transform: translateX(calc(-200% / 3)); }
+  /* Card 5 slides */
+  #c5s1:checked ~ .card5 .slides-track { transform: translateX(0%); }
+  #c5s2:checked ~ .card5 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c5s3:checked ~ .card5 .slides-track { transform: translateX(calc(-200% / 3)); }
+  /* Card 6 slides */
+  #c6s1:checked ~ .card6 .slides-track { transform: translateX(0%); }
+  #c6s2:checked ~ .card6 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c6s3:checked ~ .card6 .slides-track { transform: translateX(calc(-200% / 3)); }
+  /* Card 7 slides */
+  #c7s1:checked ~ .card7 .slides-track { transform: translateX(0%); }
+  #c7s2:checked ~ .card7 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c7s3:checked ~ .card7 .slides-track { transform: translateX(calc(-200% / 3)); }
+  /* Card 8 slides */
+  #c8s1:checked ~ .card8 .slides-track { transform: translateX(0%); }
+  #c8s2:checked ~ .card8 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c8s3:checked ~ .card8 .slides-track { transform: translateX(calc(-200% / 3)); }
+  /* Card 9 slides */
+  #c9s1:checked ~ .card9 .slides-track { transform: translateX(0%); }
+  #c9s2:checked ~ .card9 .slides-track { transform: translateX(calc(-100% / 3)); }
+  #c9s3:checked ~ .card9 .slides-track { transform: translateX(calc(-200% / 3)); }
+
+  /* Slide nav dots */
+  .slide-nav { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; z-index: 2; }
+  .slide-nav label { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.45); cursor: pointer; display: block; border: 1.5px solid rgba(255,255,255,0.6); transition: background 0.2s, transform 0.2s; }
+  .slide-nav label:hover { background: white; transform: scale(1.2); }
+
+  /* Active dot card 1 */
+  #c1s1:checked ~ .card1 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c1s2:checked ~ .card1 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c1s3:checked ~ .card1 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+  /* Active dot card 2 */
+  #c2s1:checked ~ .card2 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c2s2:checked ~ .card2 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c2s3:checked ~ .card2 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+  /* Active dot card 3 */
+  #c3s1:checked ~ .card3 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c3s2:checked ~ .card3 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c3s3:checked ~ .card3 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+  /* Active dot card 4 */
+  #c4s1:checked ~ .card4 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c4s2:checked ~ .card4 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c4s3:checked ~ .card4 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+  /* Active dot card 5 */
+  #c5s1:checked ~ .card5 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c5s2:checked ~ .card5 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c5s3:checked ~ .card5 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+  /* Active dot card 6 */
+  #c6s1:checked ~ .card6 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c6s2:checked ~ .card6 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c6s3:checked ~ .card6 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+  /* Active dot card 7 */
+  #c7s1:checked ~ .card7 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c7s2:checked ~ .card7 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c7s3:checked ~ .card7 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+  /* Active dot card 8 */
+  #c8s1:checked ~ .card8 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c8s2:checked ~ .card8 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c8s3:checked ~ .card8 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+  /* Active dot card 9 */
+  #c9s1:checked ~ .card9 .slide-nav .sn1 { background: white; transform: scale(1.25); }
+  #c9s2:checked ~ .card9 .slide-nav .sn2 { background: white; transform: scale(1.25); }
+  #c9s3:checked ~ .card9 .slide-nav .sn3 { background: white; transform: scale(1.25); }
+
+  /* New badge */
+  .badge-new { position: absolute; top: 12px; left: 12px; background: var(--gold); color: white; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; z-index: 2; }
+
+  /* CARD BODY */
+  .card-body { padding: 20px 22px 0; }
+  .card-price { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--green-dark); font-weight: 700; margin-bottom: 6px; }
+  .price-old { font-size: 13px; color: #aaa; text-decoration: line-through; margin-left: 8px; font-family: 'Lato', sans-serif; font-weight: 400; }
+  .card-name { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--text-dark); margin-bottom: 8px; }
+  .card-desc { font-size: 13px; color: #777; line-height: 1.6; margin-bottom: 18px; }
+
+  /* DETAIL PANEL - checkbox hack */
+  .detail-panel { max-height: 0; overflow: hidden; transition: max-height 0.45s ease, opacity 0.3s ease; opacity: 0; }
+  #d1:checked ~ .card1 .detail-panel,
+  #d2:checked ~ .card2 .detail-panel,
+  #d3:checked ~ .card3 .detail-panel,
+  #d4:checked ~ .card4 .detail-panel,
+  #d5:checked ~ .card5 .detail-panel,
+  #d6:checked ~ .card6 .detail-panel,
+  #d7:checked ~ .card7 .detail-panel,
+  #d8:checked ~ .card8 .detail-panel,
+  #d9:checked ~ .card9 .detail-panel { max-height: 400px; opacity: 1; }
+
+  .detail-inner { margin: 0 22px 16px; background: #f4faf2; border-radius: 10px; border: 1px solid #d4eace; overflow: hidden; }
+  .detail-inner h4 { background: var(--green-dark); color: white; font-family: 'Playfair Display', serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 16px; }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px dashed #cde8c5; font-size: 13px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .lbl { color: #7a9975; }
+  .detail-row .val { color: var(--text-dark); font-weight: 700; }
+  .tag { background: #dff0d8; color: var(--green-dark); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .tag.hot { background: #fdebd0; color: #a04000; }
+
+  /* BUTTONS */
+  .card-actions { display: flex; gap: 10px; padding: 0 22px 20px; }
+
+  .btn-detail {
+    flex: 1; background: transparent; border: 1.5px solid var(--green-mid);
+    color: var(--green-mid); padding: 10px 0; border-radius: 8px;
+    font-size: 13px; font-weight: 700; cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+    user-select: none;
+  }
+  .btn-detail:hover { background: var(--green-mid); color: white; }
+  .arrow { display: inline-block; transition: transform 0.35s; font-style: normal; }
+
+  /* Active state for detail button */
+  #d1:checked ~ .card1 .btn-detail,
+  #d2:checked ~ .card2 .btn-detail,
+  #d3:checked ~ .card3 .btn-detail,
+  #d4:checked ~ .card4 .btn-detail,
+  #d5:checked ~ .card5 .btn-detail,
+  #d6:checked ~ .card6 .btn-detail,
+  #d7:checked ~ .card7 .btn-detail,
+  #d8:checked ~ .card8 .btn-detail,
+  #d9:checked ~ .card9 .btn-detail { background: var(--green-mid); color: white; }
+
+  #d1:checked ~ .card1 .btn-detail .arrow,
+  #d2:checked ~ .card2 .btn-detail .arrow,
+  #d3:checked ~ .card3 .btn-detail .arrow,
+  #d4:checked ~ .card4 .btn-detail .arrow,
+  #d5:checked ~ .card5 .btn-detail .arrow,
+  #d6:checked ~ .card6 .btn-detail .arrow,
+  #d7:checked ~ .card7 .btn-detail .arrow,
+  #d8:checked ~ .card8 .btn-detail .arrow, 
+  #d9:checked ~ .card9 .btn-detail .arrow { transform: rotate(180deg); }
+
+  .btn-buy {
+    flex: 1.4; background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    color: white; padding: 10px 0; border-radius: 8px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    transition: all 0.2s; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-buy:hover { opacity: 0.88; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(45,90,39,0.3); }
+
+  /* FOOTER */
+  .footer-strip { background: var(--green-dark); color: rgba(255,255,255,0.75); text-align: center; padding: 22px; font-size: 13px; }
+  .footer-strip span { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<marquee class="announcement">
+  🍃 Free shipping on orders over <span>300,000 VND</span> — Enjoy great tea every day!
+</marquee>
+
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">🍵</div>
+    teahaus
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">Shop ▾</a></li>
+    <li><a href="#">Promotions</a></li>
+    <li><a href="#">About Us ▾</a></li>
+    <li><a href="#">Blog ▾</a></li>
+    <li><a href="#">Contact ▾</a></li>
+  </ul>
+  <div class="nav-icons">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-dots">
+    <div class="hdot active"></div><div class="hdot"></div><div class="hdot"></div>
+  </div>
+  <div class="hero-content">
+    <span class="hero-badge">✦ New Product</span>
+    <h1>Premium Green<br>Jasmine Tea</h1>
+    <p>Pure fragrance from tender tea buds, hand-picked from high-altitude tea gardens, bringing a wonderful relaxing experience every day.</p>
+    <a href="Đặt hàng.html" target="_blank" class="btn-hero">BUY NOW</a>
+  </div>
+  <img style="width: 50%;" src="e5337b0eb1e34311ccf53bfd444cc122.jpg"></div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="section-title">
+  <p>✦ Collection</p>
+  <h2>Featured Teas</h2>
+</div>
+
+<div class="products">
+
+  <!-- ===== INPUTS: phải đặt TRƯỚC card để dùng ~ selector ===== -->
+
+  <!-- Card 1: slide radios + detail checkbox -->
+  <input type="radio"    name="c1slide" id="c1s1" checked>
+  <input type="radio"    name="c1slide" id="c1s2">
+  <input type="radio"    name="c1slide" id="c1s3">
+  <input type="checkbox" id="d1">
+
+  <!-- Card 2 -->
+  <input type="radio"    name="c2slide" id="c2s1" checked>
+  <input type="radio"    name="c2slide" id="c2s2">
+  <input type="radio"    name="c2slide" id="c2s3">
+  <input type="checkbox" id="d2">
+
+  <!-- Card 3 -->
+  <input type="radio"    name="c3slide" id="c3s1" checked>
+  <input type="radio"    name="c3slide" id="c3s2">
+  <input type="radio"    name="c3slide" id="c3s3">
+  <input type="checkbox" id="d3">
+
+  <!-- Card 4 -->
+  <input type="radio"    name="c4slide" id="c4s1" checked>
+  <input type="radio"    name="c4slide" id="c4s2">
+  <input type="radio"    name="c4slide" id="c4s3">
+  <input type="checkbox" id="d4">
+
+  <!--Card 5 -->
+  <input type="radio"    name="c5slide" id="c5s1" checked>
+  <input type="radio"    name="c5slide" id="c5s2">
+  <input type="radio"    name="c5slide" id="c5s3">
+  <input type="checkbox" id="d5">
+
+  <!-- Card 6 -->
+  <input type="radio"    name="c6slide" id="c6s1" checked>
+  <input type="radio"    name="c6slide" id="c6s2">
+  <input type="radio"    name="c6slide" id="c6s3">
+  <input type="checkbox" id="d6"> 
+
+  <!-- Card 7 -->
+  <input type="radio"    name="c7slide" id="c7s1" checked>
+  <input type="radio"    name="c7slide" id="c7s2">
+  <input type="radio"    name="c7slide" id="c7s3">
+  <input type="checkbox" id="d7">
+  
+  <!-- Card 8 -->
+  <input type="radio"    name="c8slide" id="c8s1" checked>
+  <input type="radio"    name="c8slide" id="c8s2">
+  <input type="radio"    name="c8slide" id="c8s3">
+  <input type="checkbox" id="d8">
+  
+  <!-- Card 9 -->
+  <input type="radio"    name="c9slide" id="c9s1" checked>
+  <input type="radio"    name="c9slide" id="c9s2">
+  <input type="radio"    name="c9slide" id="c9s3">
+  <input type="checkbox" id="d9">  
+
+  <!-- ===== CARD 1 ===== -->
+  <div class="card card1">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#c8e6c9,#66bb6a);"><img style="width: 100%;" src="2d3bc0ff4a9db96980aaa170afc8247b.jpg"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#a5d6a7,#43a047);"><img style="width: 100%;" src="mua-tra-lai-o-dau-ngon-3-2.jpg"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#e8f5e9,#81c784);"><img style="width: 100%;" src="2d3bc0ff4a9db96980aaa170afc8247b.jpg"></div>
+      </div>
+      <span class="badge-new">New</span>
+      <div class="slide-nav">
+        <label for="c1s1" class="sn1"></label>
+        <label for="c1s2" class="sn2"></label>
+        <label for="c1s3" class="sn3"></label>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-price">185,000 VND <span class="price-old">220,000</span></div>
+      <div class="card-name">Highland Green Jasmine Tea</div>
+      <div class="card-desc">Fresh jasmine scent, cool and refreshing, soothing to the mind. A specialty from the famous Thai Nguyen tea region.</div>
+    </div>
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Thai Nguyen, Vietnam</span></div>
+        <div class="detail-row"><span class="lbl">Weight</span><span class="val">100g / box</span></div>
+        <div class="detail-row"><span class="lbl">Flavor</span><span class="val">Fresh jasmine, cool & light</span></div>
+        <div class="detail-row"><span class="lbl">Brewing</span><span class="val">80–90°C, 2–3 mins</span></div>
+        <div class="detail-row"><span class="lbl">Expiry</span><span class="val">18 months</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag">✔ In Stock</span></span></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <label for="d1" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+  </div>
+
+  <!-- ===== CARD 2 ===== -->
+  <div class="card card2">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#fff3e0,#ffb74d);"><img style="width: 100%;" src="57d3ad_eb3fc685e016483bbf860c01f0fdb13f~mv2.avif"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#ffe0b2,#ff8f00);">🌸</div>
+        <div class="slide" style="background:linear-gradient(135deg,#fce4ec,#f48fb1);">🍀</div>
+      </div>
+      <div class="slide-nav">
+        <label for="c2s1" class="sn1"></label>
+        <label for="c2s2" class="sn2"></label>
+        <label for="c2s3" class="sn3"></label>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-price">215,000 VND</div>
+      <div class="card-name">Milk Oolong Tea</div>
+      <div class="card-desc">Rich and creamy with a gentle aroma blended with natural honey. Equally delightful served hot or iced.</div>
+    </div>
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Da Lat, Vietnam</span></div>
+        <div class="detail-row"><span class="lbl">Weight</span><span class="val">120g / box</span></div>
+        <div class="detail-row"><span class="lbl">Flavor</span><span class="val">Creamy milk, honey</span></div>
+        <div class="detail-row"><span class="lbl">Brewing</span><span class="val">90–95°C, 3–4 mins</span></div>
+        <div class="detail-row"><span class="lbl">Expiry</span><span class="val">24 months</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag hot">🔥 Best Seller</span></span></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <label for="d2" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+  </div>
+
+  <!-- ===== CARD 3 ===== -->
+  <div class="card card3">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#e8eaf6,#7986cb);"><img style="width: 100%;" src="cach_pha_tra_atiso_do_454c47e341.webp"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#d1c4e9,#9575cd);">🌺</div>
+        <div class="slide" style="background:linear-gradient(135deg,#ede7f6,#b39ddb);">🍃</div>
+      </div>
+      <span class="badge-new">Best Seller</span>
+      <div class="slide-nav">
+        <label for="c3s1" class="sn1"></label>
+        <label for="c3s2" class="sn2"></label>
+        <label for="c3s3" class="sn3"></label>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-price">165,000 VND <span class="price-old">195,000</span></div>
+      <div class="card-name">Red Hibiscus Tea</div>
+      <div class="card-desc">Rich in vitamin C, vibrant red color, mildly tart with a sweet finish. Great for heart health.</div>
+    </div>
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Lam Dong, Vietnam</span></div>
+        <div class="detail-row"><span class="lbl">Weight</span><span class="val">80g / box</span></div>
+        <div class="detail-row"><span class="lbl">Flavor</span><span class="val">Mildly tart, sweet finish</span></div>
+        <div class="detail-row"><span class="lbl">Brewing</span><span class="val">100°C, 5 mins</span></div>
+        <div class="detail-row"><span class="lbl">Expiry</span><span class="val">12 months</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag">✔ In Stock</span></span></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <label for="d3" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+  </div>
+
+<!-- ===== CARD 4 ===== -->
+<div class="card card4">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#fff3e0,#ffb74d);"><img style="width: 100%;" src="sk270704-anh1-172208020175497650244.webp"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#ffe0b2,#ff8f00);">🌸</div>
+        <div class="slide" style="background:linear-gradient(135deg,#fce4ec,#f48fb1);">🍀</div>
+      </div>
+      <div class="slide-nav">
+        <label for="c4s1" class="sn1"></label>
+        <label for="c4s2" class="sn2"></label>
+        <label for="c4s3" class="sn3"></label>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="card-price">100,000 VND</div>
+      <div class="card-name">Ginger Tea</div>
+      <div class="card-desc">The distinctive warm spice of fresh ginger, perfect for warming the body.</div>
+    </div>
+
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Vietnam</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag hot">🔥 Popular</span></span></div>
+      </div>
+    </div>
+    
+    <div class="card-actions">
+      <label for="d4" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+    </div>
+    <!-- ===== CARD 5 ===== -->
+    <div class="card card5">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#e0f2f1,#4db6ac);"><img style="width: 100%;" src="s2.jpg"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#b2dfdb,#00897b);">🍃</div>
+        <div class="slide" style="background:linear-gradient(135deg,#80cbc4,#00695c);">🌿</div>
+      </div>
+      <div class="slide-nav">
+        <label for="c5s1" class="sn1"></label>
+        <label for="c5s2" class="sn2"></label>
+        <label for="c5s3" class="sn3"></label>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="card-price">120,000 VND</div>
+      <div class="card-name">West Lake Lotus Tea</div>
+      <div class="card-desc">Pure lotus fragrance, deeply capturing the Vietnamese soul in every cup of tea.</div>
+    </div>
+
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Hanoi, Vietnam</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag">✔ In Stock</span></span></div>
+      </div>
+    </div>
+
+    <div class="card-actions">
+      <label for="d5" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+    </div>
+
+    <!-- ===== CARD 6 ===== -->
+  <div class="card card6">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#fff9c4,#fbc02d);"><img style="width: 100%;" src="2023_10_30_638343005437061544_ava.webp"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#fffde7,#fff176);">🌼</div>
+        <div class="slide" style="background:linear-gradient(135deg,#f1f8e9,#aed581);">🍃</div>
+      </div>
+      <span class="badge-new">Best Seller</span>
+      <div class="slide-nav">
+        <label for="c6s1" class="sn1"></label>
+        <label for="c6s2" class="sn2"></label>
+        <label for="c6s3" class="sn3"></label>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-price">145,000 VND <span class="price-old">180,000</span></div>
+      <div class="card-name">Golden Chrysanthemum Tea</div>
+      <div class="card-desc">Pure floral aroma with a gentle sweetness. Helps cool the body, detoxify, and improve sleep effectively.</div>
+    </div>
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Hai Phong, Vietnam</span></div>
+        <div class="detail-row"><span class="lbl">Weight</span><span class="val">100g / box</span></div>
+        <div class="detail-row"><span class="lbl">Flavor</span><span class="val">Cool & refreshing, lightly sweet</span></div>
+        <div class="detail-row"><span class="lbl">Brewing</span><span class="val">90°C, 3–5 mins</span></div>
+        <div class="detail-row"><span class="lbl">Expiry</span><span class="val">12 months</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag">✔ In Stock</span></span></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <label for="d6" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+    </div>
+
+  <!-- ===== CARD 7 ===== -->
+  <div class="card card7">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#5d4037,#2c1b0e);"><img style="width: 100%;" src="__opt__aboutcom__coeus__resources__content_migration__serious_eats__seriouseats.com__images__2015__08__20150730-puerh-teas-vicky-wasik-9-950efb9a790442ae8d58da61ca1872fb.jpg"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#8d6e63,#4e342e);"><img style="width: 100%;" src="PuErh_-Zhang-Xiang-Old-Tree.webp"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#3e2723,#1a0a05);"><img style="width: 100%;" src="Pu-Erh3YearAgedPromo04.webp"></div>
+      </div>
+      <span class="badge-new">Vintage</span>
+      <div class="slide-nav">
+        <label for="c7s1" class="sn1"></label>
+        <label for="c7s2" class="sn2"></label>
+        <label for="c7s3" class="sn3"></label>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-price">285,000 VND <span class="price-old">350,000</span></div>
+      <div class="card-name">Aged Pu-erh Tea</div>
+      <div class="card-desc">Fermented tea with a deep, earthy flavor and woody notes. Known for its digestive benefits and rich history.</div>
+    </div>
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Yunnan, Ancient Tree</span></div>
+        <div class="detail-row"><span class="lbl">Weight</span><span class="val">100g / Cake</span></div>
+        <div class="detail-row"><span class="lbl">Flavor</span><span class="val">Earthy & Bold</span></div>
+        <div class="detail-row"><span class="lbl">Brewing</span><span class="val">95°C, 20–30s</span></div>
+        <div class="detail-row"><span class="lbl">Expiry</span><span class="val">Years (Aged)</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag">✔ Rare</span></span></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <label for="d7" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+  </div>
+
+    <!-- ===== CARD 8 ===== -->
+    <div class="card card8">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#e0f2f1,#4db6ac);"><img style="width: 100%;" src="Peppermint.webp"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#b2dfdb,#009688);"><img style="width: 100%;" src="peppermint-tea-benefits-1296x728-feature.jpg"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#e0f7fa,#4dd0e1);"><img style="width: 100%;" src="Peppermint_Tea_benefits.webp"></div>
+      </div>
+      <span class="badge-new"></span>
+      <div class="slide-nav">
+        <label for="c8s1" class="sn1"></label>
+        <label for="c8s2" class="sn2"></label>
+        <label for="c8s3" class="sn3"></label>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-price">95,000 VND <span class="price-old">120,000</span></div>
+      <div class="card-name">Cool Peppermint Herbal</div>
+      <div class="card-desc">Naturally caffeine-free with a crisp, cooling sensation. Perfect for refreshing your breath and soothing focus.</div>
+    </div>
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Dalat, Vietnam</span></div>
+        <div class="detail-row"><span class="lbl">Weight</span><span class="val">50g / Box</span></div>
+        <div class="detail-row"><span class="lbl">Flavor</span><span class="val">Minty & Fresh</span></div>
+        <div class="detail-row"><span class="lbl">Brewing</span><span class="val">100°C, 5–7 mins</span></div>
+        <div class="detail-row"><span class="lbl">Expiry</span><span class="val">18 months</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag">✔ In Stock</span></span></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <label for="d8" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+  </div>
+
+    <!-- ===== CARD 9 ===== -->
+    <div class="card card9">
+    <div class="card-image-wrapper">
+      <div class="slides-track">
+        <div class="slide" style="background:linear-gradient(135deg,#fff3e0,#ffb74d);"><img style="width: 100%;" src="tra-dao-cam-sa.webp"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#ffe0b2,#ffa726);"><img style="width: 100%;" src="lemongrass-orange-peach-tea-tra-dao-cam-sa-20231118220525_6558d2b5d1e75.webp"></div>
+        <div class="slide" style="background:linear-gradient(135deg,#fff9c4,#fdd835);"><img style="width: 100%;" src="15681428875d77f627a3522.jpg"></div>
+      </div>
+
+      <div class="slide-nav">
+        <label for="c9s1" class="sn1"></label>
+        <label for="c9s2" class="sn2"></label>
+        <label for="c9s3" class="sn3"></label>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-price">155,000 VND <span class="price-old">190,000</span></div>
+      <div class="card-name">Peach Orange Lemongrass</div>
+      <div class="card-desc">A vibrant mix of sweet peach, citrusy orange, and aromatic lemongrass. Great for both hot and iced servings.</div>
+    </div>
+    <div class="detail-panel">
+      <div class="detail-inner">
+        <h4>📋 Product Information</h4>
+        <div class="detail-row"><span class="lbl">Origin</span><span class="val">Signature Blend</span></div>
+        <div class="detail-row"><span class="lbl">Weight</span><span class="val">200g / Pack</span></div>
+        <div class="detail-row"><span class="lbl">Flavor</span><span class="val">Fruity & Zesty</span></div>
+        <div class="detail-row"><span class="lbl">Brewing</span><span class="val">90°C, 5 mins</span></div>
+        <div class="detail-row"><span class="lbl">Expiry</span><span class="val">12 months</span></div>
+        <div class="detail-row"><span class="lbl">Status</span><span class="val"><span class="tag">✔ Best Seller</span></span></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <label for="d9" class="btn-detail">View Details <i class="arrow">▼</i></label>
+      <a href="order.html" target="_blank" class="btn-buy">🛒 Buy Now</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer-strip">
+
+<!-- LEFT: INFO -->
+  <div style="flex: 1;
+   flex-direction: row;
+   gap: 12px;
+   align-items: center;">
+    <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 16px;">
+      Teahaus 🍵
+    </h2>
+
+    <p>📍 Address: Hanoi, Vietnam</p>
+    <p>📞 Hotline: 0123 456 789</p>
+    <p>🕒 Open: 8:00 - 22:00</p>
+  </div>
+
+  <!-- RIGHT: MAP -->
+  <div style="flex: 1;
+   flex-direction: row;
+   gap: 12px;
+   align-items: center;">
+    <iframe 
+      src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d10316.448892285447!2d105.82766168591625!3d21.03049220620083!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1svi!2s!4v1776250856570!5m2!1svi!2s"
+      width="100%" 
+      height="300" 
+      style="border:0; border-radius: 16px;" 
+      allowfullscreen="" 
+      loading="lazy">
+    </iframe>
+  </div>
+
+</div>
+Good tea, beautiful life 🍃
+</div>
+
+</body>
+</html>
