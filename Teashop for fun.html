@@ -221,8 +221,42 @@
   .btn-buy:hover { opacity: 0.88; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(45,90,39,0.3); }
 
   /* FOOTER */
-  .footer-strip { background: var(--green-dark); color: rgba(255,255,255,0.75); text-align: center; padding: 22px; font-size: 13px; }
-  .footer-strip span { color: var(--gold); }
+  .  .footer-strip {
+    background: var(--green-dark);
+    padding: 50px 60px 30px;
+  }
+  .footer-content {
+    display: flex;
+    gap: 50px;
+    align-items: flex-start; /* Căn trên */
+  }
+  .footer-info {
+    flex: 1;
+  }
+  .footer-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    margin-bottom: 20px;
+  }
+    .footer-info p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .footer-map {
+    flex: 1;
+  }
+  .footer-map iframe {
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+  .footer-brand {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    font-size: 15px;
+    color: white;
+    letter-spacing: 0.5px;
+  }
 </style>
 </head>
 <body>
@@ -658,41 +692,34 @@
 
 </div>
 
-<!-- Footer -->
 <div class="footer-strip">
+  
+  <div class="footer-content">
+    <!-- TRÁI: THÔNG TIN -->
+    <div class="footer-info">
+      <h2>Teahaus 🍵</h2>
+      <p>📍 Address: Hanoi, Vietnam</p>
+      <p>📞 Hotline: 0123 456 789</p>
+      <p>🕒 Open: 8:00 - 22:00</p>
+    </div>
 
-<!-- LEFT: INFO -->
-  <div style="flex: 1;
-   flex-direction: row;
-   gap: 12px;
-   align-items: center;">
-    <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 16px;">
-      Teahaus 🍵
-    </h2>
-
-    <p>📍 Address: Hanoi, Vietnam</p>
-    <p>📞 Hotline: 0123 456 789</p>
-    <p>🕒 Open: 8:00 - 22:00</p>
+    <!-- PHẢI: MAP -->
+    <div class="footer-map">
+      <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d10316.448892285447!2d105.82766168591625!3d21.03049220620083!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1svi!2s!4v1776250856570!5m2!1svi!2s"
+        width="100%" 
+        height="300" 
+        style="border:0;" 
+        allowfullscreen="" 
+        loading="lazy">
+      </iframe>
+    </div>
   </div>
 
-  <!-- RIGHT: MAP -->
-  <div style="flex: 1;
-   flex-direction: row;
-   gap: 12px;
-   align-items: center;">
-    <iframe 
-      src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d10316.448892285447!2d105.82766168591625!3d21.03049220620083!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1svi!2s!4v1776250856570!5m2!1svi!2s"
-      width="100%" 
-      height="300" 
-      style="border:0; border-radius: 16px;" 
-      allowfullscreen="" 
-      loading="lazy">
-    </iframe>
+  <!-- DƯỚI CÙNG: SLOGAN -->
+  <div class="footer-brand">
+    Good tea, beautiful life 🍃
   </div>
-
-</div>
-Good tea, beautiful life 🍃
-</div>
 
 </body>
 </html>
